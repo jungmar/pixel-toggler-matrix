@@ -1,0 +1,75 @@
+use crate::matrix::Matrix;
+
+use super::{SIMPLE_CONFIG, StringMatrix};
+
+#[test]
+fn init_matrix() {
+    let matrix = StringMatrix::<8, 8, 4, bool>::new();
+
+    assert_eq!(matrix.width(), 8);
+    assert_eq!(matrix.height(), 8);
+    let empty_row = "◯ ◯ ◯ ◯ ◯ ◯ ◯ ◯ \r\n";
+    assert_eq!(matrix.build_string(&SIMPLE_CONFIG), empty_row.repeat(8));
+
+    for y in 0..matrix.height() {
+        for x in 0..matrix.width() {
+            assert!(!matrix.buffer[y][x]);
+        }
+    }
+}
+
+#[test]
+fn draws_lines_in_both_directions() {
+    let cases: &[(isize, isize, isize, isize, &[(usize, usize)])] = &[
+        (0, 0, 4, 2, &[(0, 0), (1, 0), (2, 1), (3, 1), (4, 2)]),
+        (4, 2, 0, 0, &[(0, 0), (1, 0), (2, 1), (3, 1), (4, 2)]),
+        (0, 4, 4, 2, &[(0, 4), (1, 4), (2, 3), (3, 3), (4, 2)]),
+        (4, 2, 0, 4, &[(0, 4), (1, 4), (2, 3), (3, 3), (4, 2)]),
+        (0, 0, 4, 2, &[(0, 0), (1, 0), (2, 1), (3, 1), (4, 2)]),
+        (4, 2, 0, 0, &[(0, 0), (1, 0), (2, 1), (3, 1), (4, 2)]),
+        (2, 4, 2, 1, &[(2, 1), (2, 2), (2, 3), (2, 4)]),
+        (3, 3, 3, 3, &[(3, 3)]),
+    ];
+
+    for &(x1, y1, x2, y2, expected) in cases {
+        let mut matrix = StringMatrix::<5, 5, 4, bool>::new();
+        matrix.render(|renderer| {
+            renderer.line(x1, y1, x2, y2, true);
+        });
+
+        for y in 0..5 {
+            for x in 0..5 {
+                assert_eq!(matrix.buffer[y][x], expected.contains(&(x, y)));
+            }
+        }
+    }
+}
+
+#[test]
+fn draws_line_blt() {
+    let mut matrix = StringMatrix::<8, 8, 4, bool>::new();
+    let src = [true, false, true, false];
+
+    matrix.render(|renderer| {
+        renderer.hline_blt(2, 3, &src);
+    });
+
+    assert!(matrix.buffer[3][2]);
+    assert!(!matrix.buffer[3][3]);
+    assert!(matrix.buffer[3][4]);
+    assert!(!matrix.buffer[3][5]);
+}
+
+#[test]
+fn render_clips_drawing_to_nested_region() {
+    let mut matrix = StringMatrix::<4, 2, 4, bool>::new();
+
+    matrix.render(|renderer| {
+        renderer.hline(0, 3, 0, true);
+    });
+
+    assert_eq!(
+        matrix.build_string(&SIMPLE_CONFIG),
+        "● ● ● ● \r\n◯ ◯ ◯ ◯ \r\n"
+    );
+}

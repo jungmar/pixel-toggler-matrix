@@ -1,5 +1,4 @@
-use mini_ui::matrix::Matrix;
-use mini_ui::string_matrix::{PRETTY_CONFIG, StringMatrix};
+use pixel_toggler_matrix::string_matrix::prelude::*;
 
 fn main() {
     let mut matrix = StringMatrix::<8, 8, 4, bool>::new();
