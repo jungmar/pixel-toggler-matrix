@@ -46,18 +46,23 @@ fn draws_lines_in_both_directions() {
 }
 
 #[test]
-fn draws_line_blt() {
-    let mut matrix = StringMatrix::<8, 8, 4, bool>::new();
+fn draws_hline_blt() {
+    let mut matrix = StringMatrix::<4, 4, 2, bool>::new();
     let src = [true, false, true, false];
 
     matrix.render(|renderer| {
-        renderer.hline_blt(2, 3, &src);
+        renderer.hline_blt(1, 2, &src);
     });
 
-    assert!(matrix.buffer[3][2]);
-    assert!(!matrix.buffer[3][3]);
-    assert!(matrix.buffer[3][4]);
-    assert!(!matrix.buffer[3][5]);
+    assert_eq!(
+        matrix.build_string(&SIMPLE_CONFIG),
+        concat!(
+            "◯ ◯ ◯ ◯ \r\n",
+            "◯ ◯ ◯ ◯ \r\n",
+            "◯ ● ◯ ● \r\n",
+            "◯ ◯ ◯ ◯ \r\n"
+        )
+    );
 }
 
 #[test]

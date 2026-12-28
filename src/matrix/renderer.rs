@@ -1,4 +1,4 @@
-use super::RenderRegion;
+use super::{BitmapView, RenderRegion};
 
 /// A trait representing a drawable matrix.
 pub trait Renderer<COLOR, const REGION_DEPTH: usize> {
@@ -65,6 +65,12 @@ pub trait Renderer<COLOR, const REGION_DEPTH: usize> {
                 }
                 self.hline(x, x, y, color);
             }
+        }
+    }
+
+    fn bitblt(&mut self, x: isize, y: isize, src: BitmapView<'_, COLOR>) {
+        for row in 0..src.height() {
+            self.hline_blt(x, y + row as isize, src.row(row));
         }
     }
 }

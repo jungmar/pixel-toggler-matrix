@@ -45,8 +45,9 @@ impl<const WIDTH: usize, const HEIGHT: usize, const REGION_DEPTH: usize, COLOR: 
         if self.region.is_visible_y(y) {
             let left = self.region.clamp_x(x);
             let right = self.region.clamp_x(x + src.len() as isize);
-            for (offset, color) in src.iter().enumerate() {
-                let target_x = left + offset as isize;
+            let src_offs = left - x;
+            for (offset, color) in src.iter().enumerate().skip(src_offs as usize) {
+                let target_x = left + offset as isize - src_offs;
                 if target_x > right {
                     break;
                 }

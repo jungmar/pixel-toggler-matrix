@@ -8,7 +8,7 @@ pub use matrix::StringMatrix;
 pub mod prelude {
     pub use super::SIMPLE_CONFIG;
     pub use super::{PRETTY_CONFIG, StringMatrix};
-    pub use crate::matrix::Matrix;
+    pub use crate::matrix::{BitmapView, Matrix};
 }
 
 #[cfg(test)]

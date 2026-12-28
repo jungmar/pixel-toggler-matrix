@@ -1,6 +1,8 @@
+mod bitmap_view;
 mod region;
 mod renderer;
 
+pub use bitmap_view::BitmapView;
 pub use region::{Region, RenderRegion};
 pub use renderer::Renderer;
 
