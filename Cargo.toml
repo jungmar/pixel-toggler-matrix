@@ -1,0 +1,12 @@
+[package]
+name = "pixel-toggler-matrix"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+
+
+
+[[test]]
+name = "render_test"
+path = "test/render_test.rs"
