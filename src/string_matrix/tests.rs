@@ -33,7 +33,7 @@ fn draws_lines_in_both_directions() {
 
     for &(x1, y1, x2, y2, expected) in cases {
         let mut matrix = StringMatrix::<5, 5, 4, bool>::new();
-        matrix.render(|renderer| {
+        matrix.render( false, |renderer| {
             renderer.line(x1, y1, x2, y2, true);
         });
 
@@ -50,7 +50,7 @@ fn draws_hline_blt() {
     let mut matrix = StringMatrix::<4, 4, 2, bool>::new();
     let src = [true, false, true, false];
 
-    matrix.render(|renderer| {
+    matrix.render(false, |renderer| {
         renderer.hline_blt(1, 2, &src);
     });
 
@@ -69,7 +69,7 @@ fn draws_hline_blt() {
 fn render_clips_drawing_to_nested_region() {
     let mut matrix = StringMatrix::<4, 2, 4, bool>::new();
 
-    matrix.render(|renderer| {
+    matrix.render(false, |renderer| {
         renderer.hline(0, 3, 0, true);
     });
 

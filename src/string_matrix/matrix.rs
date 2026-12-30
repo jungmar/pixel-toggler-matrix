@@ -61,10 +61,16 @@ impl<
 impl<const WIDTH: usize, const HEIGHT: usize, const REGION_DEPTH: usize, COLOR: Copy + Default>
     Matrix<COLOR, REGION_DEPTH> for StringMatrix<WIDTH, HEIGHT, REGION_DEPTH, COLOR>
 {
-    fn render<F>(&mut self, render: F)
+    fn render<F>(&mut self, clear_color: COLOR, render: F)
     where
         F: FnOnce(&mut dyn Renderer<COLOR, REGION_DEPTH>),
     {
+        for row in &mut self.buffer {
+            for pixel in row {
+                *pixel = clear_color;
+            }
+        }
+
         let mut renderer = StringMatrixRenderer::new(self);
         render(&mut renderer);
     }
