@@ -1,5 +1,3 @@
-use crate::matrix::Matrix;
-
 use super::{SIMPLE_CONFIG, StringMatrix};
 
 #[test]
@@ -13,7 +11,7 @@ fn init_matrix() {
 
     for y in 0..matrix.height() {
         for x in 0..matrix.width() {
-            assert!(!matrix.buffer[y][x]);
+            assert!(!matrix.pixels()[y][x]);
         }
     }
 }
@@ -33,13 +31,13 @@ fn draws_lines_in_both_directions() {
 
     for &(x1, y1, x2, y2, expected) in cases {
         let mut matrix = StringMatrix::<5, 5, 4, bool>::new();
-        matrix.render( false, |renderer| {
+        matrix.render(false, |renderer| {
             renderer.line(x1, y1, x2, y2, true);
         });
 
         for y in 0..5 {
             for x in 0..5 {
-                assert_eq!(matrix.buffer[y][x], expected.contains(&(x, y)));
+                assert_eq!(matrix.pixels()[y][x], expected.contains(&(x, y)));
             }
         }
     }

@@ -1,6 +1,5 @@
 mod config;
 mod matrix;
-mod renderer;
 
 pub use config::{PRETTY_CONFIG, SIMPLE_CONFIG, StringBuilderConfig};
 pub use matrix::StringMatrix;

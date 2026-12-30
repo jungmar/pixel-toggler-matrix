@@ -31,19 +31,15 @@ fn renders_bitmap_tiles() {
         renderer.bitblt(1, 1, 0, bitmap);
     });
 
-    print!("{}", matrix.build_string(&SIMPLE_CONFIG));
-
     assert_eq!(
         matrix.build_string(&SIMPLE_CONFIG), "◯ ◯ ◯ \r\n◯ ◯ ● \r\n◯ ● ◯ \r\n"
     );
 
-    // matrix.render(false, |renderer| {
-    //     renderer.bitblt(1, 1, 1, bitmap);
-    // });
+    matrix.render(false, |renderer| {
+        renderer.bitblt(1, 1, 1, bitmap);
+    });
 
-    // print!("{}", matrix.build_string(&SIMPLE_CONFIG));
-
-    // assert_eq!(
-    //     matrix.build_string(&SIMPLE_CONFIG), "◯ ◯ ◯ \r\n◯ ● ● \r\n◯ ● ● \r\n"
-;
+    assert_eq!(
+        matrix.build_string(&SIMPLE_CONFIG), "◯ ◯ ◯ \r\n◯ ● ● \r\n◯ ● ● \r\n"
+    );
 }
