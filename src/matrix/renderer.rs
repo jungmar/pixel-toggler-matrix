@@ -22,28 +22,22 @@ impl<'a, const WIDTH: usize, const HEIGHT: usize, const REGION_DEPTH: usize, COL
 
     /// Draws a horizontal line from (x1, y) to (x2, y) with the given color.
     pub fn hline(&mut self, x1: isize, x2: isize, y: isize, color: COLOR) {
-        if self.region.is_visible_y(y) {
-            let left = self.region.clamp_x(x1);
-            let right = self.region.clamp_x(x2);
-            for x in left..=right {
-                self.matrix.buffer[y as usize][x as usize] = color;
-            }
+        if self.region.is_visible_y(y)
+            && let Some(span) = self.region.clip_x(x1, x2.saturating_add(1))
+        {
+            self.matrix.buffer[y as usize][span].fill(color);
         }
     }
 
     /// Draws a horizontal line from (x, y) with the given source colors.
     pub fn hline_blt(&mut self, x: isize, y: isize, src: &[COLOR]) {
-        if self.region.is_visible_y(y) {
-            let left = self.region.clamp_x(x);
-            let right = self.region.clamp_x(x + src.len() as isize);
-            let src_offs = left - x;
-            for (offset, color) in src.iter().enumerate().skip(src_offs as usize) {
-                let target_x = left + offset as isize - src_offs;
-                if target_x > right {
-                    break;
-                }
-                self.matrix.buffer[y as usize][target_x as usize] = *color;
-            }
+        let end = x.saturating_add(src.len() as isize);
+        if self.region.is_visible_y(y)
+            && let Some(span) = self.region.clip_x(x, end)
+        {
+            let src_start = (span.start as isize - x) as usize;
+            let src = &src[src_start..src_start + span.len()];
+            self.matrix.buffer[y as usize][span].copy_from_slice(src);
         }
     }
 

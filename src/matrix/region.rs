@@ -1,3 +1,5 @@
+use std::ops::Range;
+
 #[derive(Copy, Clone)]
 pub struct Region {
     left: isize,
@@ -37,11 +39,12 @@ impl<const DEPTH: usize> RenderRegion<DEPTH> {
         y >= self.stack[self.stack_pos].top && y < self.stack[self.stack_pos].bottom
     }
 
-    pub fn clamp_x(&self, x: isize) -> isize {
-        x.clamp(
-            self.stack[self.stack_pos].left,
-            self.stack[self.stack_pos].right - 1,
-        )
+    /// Returns the visible part of the half-open span `start..end`,
+    /// or `None` if the span is empty or lies completely outside the region.
+    pub fn clip_x(&self, start: isize, end: isize) -> Option<Range<usize>> {
+        let start = start.max(self.stack[self.stack_pos].left);
+        let end = end.min(self.stack[self.stack_pos].right);
+        (start < end).then(|| start as usize..end as usize)
     }
 
     fn width(&self) -> isize {
