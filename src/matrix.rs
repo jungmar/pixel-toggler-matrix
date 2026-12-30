@@ -36,9 +36,7 @@ impl<
         F: FnOnce(&mut Renderer<'_, WIDTH, HEIGHT, REGION_DEPTH, COLOR>),
     {
         for row in &mut self.buffer {
-            for pixel in row {
-                *pixel = clear_color;
-            }
+            row.fill(clear_color);
         }
 
         let mut renderer = Renderer::new(self);

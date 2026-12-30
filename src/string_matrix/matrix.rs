@@ -51,6 +51,7 @@ impl<
         self.matrix.render(clear_color, render);
     }
 
+    #[cfg(test)]
     pub(super) fn pixels(&self) -> &[[COLOR; WIDTH]; HEIGHT] {
         self.matrix.pixels()
     }

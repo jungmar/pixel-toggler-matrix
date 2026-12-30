@@ -27,12 +27,12 @@ fn run() -> io::Result<()> {
     loop {
         let timeout = next_frame.saturating_duration_since(Instant::now());
 
-        if event::poll(timeout)? {
-            if let Event::Key(key) = event::read()? {
-                if key.kind == KeyEventKind::Press && key.code == KeyCode::Char('q') {
-                    break;
-                }
-            }
+        if event::poll(timeout)?
+            && let Event::Key(key) = event::read()?
+            && key.kind == KeyEventKind::Press
+            && key.code == KeyCode::Char('q')
+        {
+            break;
         }
 
         if Instant::now() >= next_frame {

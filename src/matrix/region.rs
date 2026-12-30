@@ -44,9 +44,12 @@ impl<const DEPTH: usize> RenderRegion<DEPTH> {
     pub fn clip_x(&self, start: isize, end: isize) -> Option<Range<usize>> {
         let start = start.max(self.stack[self.stack_pos].left);
         let end = end.min(self.stack[self.stack_pos].right);
-        (start < end).then(|| start as usize..end as usize)
+        (start < end).then_some(start as usize..end as usize)
     }
+}
 
+#[expect(dead_code, reason = "nested regions are not exposed yet")]
+impl<const DEPTH: usize> RenderRegion<DEPTH> {
     fn width(&self) -> isize {
         let attr = self.stack[self.stack_pos];
         attr.right - attr.left

@@ -1,5 +1,8 @@
 use super::{SIMPLE_CONFIG, StringMatrix};
 
+/// Endpoints `(x1, y1, x2, y2)` and the pixels the line is expected to set.
+type LineCase<'a> = (isize, isize, isize, isize, &'a [(usize, usize)]);
+
 #[test]
 fn init_matrix() {
     let matrix = StringMatrix::<8, 8, 4, bool>::new();
@@ -18,7 +21,7 @@ fn init_matrix() {
 
 #[test]
 fn draws_lines_in_both_directions() {
-    let cases: &[(isize, isize, isize, isize, &[(usize, usize)])] = &[
+    let cases: &[LineCase] = &[
         (0, 0, 4, 2, &[(0, 0), (1, 0), (2, 1), (3, 1), (4, 2)]),
         (4, 2, 0, 0, &[(0, 0), (1, 0), (2, 1), (3, 1), (4, 2)]),
         (0, 4, 4, 2, &[(0, 4), (1, 4), (2, 3), (3, 3), (4, 2)]),
