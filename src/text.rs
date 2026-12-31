@@ -7,11 +7,14 @@ use crate::matrix::Matrix;
 /// Strings printed for lit and unlit pixels.
 #[derive(Copy, Clone)]
 pub struct Style<'a> {
+    /// Printed for a lit pixel.
     pub on: &'a str,
+    /// Printed for an unlit pixel.
     pub off: &'a str,
 }
 
 impl Style<'static> {
+    /// Filled and empty circles without color.
     pub const SIMPLE: Self = Self {
         on: "● ",
         off: "◯ ",
@@ -35,6 +38,7 @@ pub struct Text<'a, const WIDTH: usize, const HEIGHT: usize, Color> {
 impl<const WIDTH: usize, const HEIGHT: usize, Color: Copy + Default + PartialEq>
     Matrix<WIDTH, HEIGHT, Color>
 {
+    /// Returns an adapter which prints the matrix in the given `style`.
     pub fn display<'a>(&'a self, style: Style<'a>) -> Text<'a, WIDTH, HEIGHT, Color> {
         Text {
             matrix: self,

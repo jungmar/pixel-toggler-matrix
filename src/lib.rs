@@ -1,4 +1,6 @@
+#![doc = include_str!("../Readme.md")]
 #![no_std]
+#![warn(missing_docs)]
 
 mod geometry;
 mod matrix;

@@ -1,6 +1,9 @@
 use super::{BitmapTilesView, Matrix, region::Region};
 use crate::{Point, Rect};
 
+/// Draws into a [`Matrix`], clipped to the current region.
+///
+/// Created by [`Matrix::render`].
 pub struct Renderer<'a, const WIDTH: usize, const HEIGHT: usize, Color> {
     matrix: &'a mut Matrix<WIDTH, HEIGHT, Color>,
     clip: Region,
@@ -97,6 +100,10 @@ impl<'a, const WIDTH: usize, const HEIGHT: usize, Color: Copy> Renderer<'a, WIDT
     }
 
     /// Copies a bitmap tile with its top left corner at `pos`.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `tile` is out of bounds.
     pub fn bitblt(&mut self, pos: impl Into<Point>, tile: usize, src: BitmapTilesView<'_, Color>) {
         let Point { x, y } = pos.into();
         for row in 0..src.height() {

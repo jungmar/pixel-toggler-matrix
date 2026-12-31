@@ -10,12 +10,26 @@ use crossterm::{
     terminal::{self, Clear, ClearType},
 };
 
-fn main() -> io::Result<()> {
-    terminal::enable_raw_mode()?;
+/// Keeps the terminal in raw mode until dropped, even if the program panics.
+struct RawMode;
 
-    let result = run();
-    terminal::disable_raw_mode()?;
-    result
+impl RawMode {
+    fn enable() -> io::Result<Self> {
+        terminal::enable_raw_mode()?;
+        Ok(Self)
+    }
+}
+
+impl Drop for RawMode {
+    fn drop(&mut self) {
+        // Nothing left to do if restoring the terminal fails.
+        let _ = terminal::disable_raw_mode();
+    }
+}
+
+fn main() -> io::Result<()> {
+    let _raw_mode = RawMode::enable()?;
+    run()
 }
 
 fn run() -> io::Result<()> {

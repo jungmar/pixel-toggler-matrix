@@ -120,6 +120,12 @@ fn clips_drawing_at_matrix_edges() {
 }
 
 #[test]
+#[should_panic(expected = "bitmap must contain at least one tile")]
+fn from_rows_rejects_zero_tiles() {
+    BitmapTilesView::from_rows(0, &[[X]]);
+}
+
+#[test]
 fn renders_bitmap_tiles() {
     let mut matrix = Matrix::<3, 3, bool>::default();
 

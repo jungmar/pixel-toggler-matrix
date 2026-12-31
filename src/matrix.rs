@@ -5,6 +5,9 @@ mod renderer;
 pub use bitmap_view::BitmapTilesView;
 pub use renderer::Renderer;
 
+/// A pixel buffer of `WIDTH` x `HEIGHT` pixels.
+///
+/// [`Matrix::default`] fills it with `Color::default()`.
 pub struct Matrix<const WIDTH: usize, const HEIGHT: usize, Color> {
     buffer: [[Color; WIDTH]; HEIGHT],
 }
@@ -20,20 +23,24 @@ impl<const WIDTH: usize, const HEIGHT: usize, Color: Copy + Default> Default
 }
 
 impl<const WIDTH: usize, const HEIGHT: usize, Color> Matrix<WIDTH, HEIGHT, Color> {
+    /// Width in pixels.
     pub fn width(&self) -> usize {
         WIDTH
     }
 
+    /// Height in pixels.
     pub fn height(&self) -> usize {
         HEIGHT
     }
 
+    /// The pixels as rows from top to bottom, e.g. to send them to a display.
     pub fn pixels(&self) -> &[[Color; WIDTH]; HEIGHT] {
         &self.buffer
     }
 }
 
 impl<const WIDTH: usize, const HEIGHT: usize, Color: Copy> Matrix<WIDTH, HEIGHT, Color> {
+    /// Fills the matrix with `clear_color` and then draws with `f`.
     pub fn render<F>(&mut self, clear_color: Color, f: F)
     where
         F: FnOnce(&mut Renderer<'_, WIDTH, HEIGHT, Color>),
