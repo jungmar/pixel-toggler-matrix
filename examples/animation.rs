@@ -1,4 +1,4 @@
-use pixel_toggler_matrix::string_matrix::prelude::*;
+use pixel_toggler_matrix::{Matrix, Style};
 
 use std::io::{self, Write};
 use std::time::{Duration, Instant};
@@ -36,7 +36,7 @@ fn run() -> io::Result<()> {
         }
 
         if Instant::now() >= next_frame {
-            let mut canvas = StringMatrix::<24, 8, bool>::new();
+            let mut canvas = Matrix::<24, 8, bool>::default();
 
             canvas.render(false, |renderer| {
                 renderer.hline(x, x, 2, true);
@@ -45,7 +45,7 @@ fn run() -> io::Result<()> {
             });
 
             queue!(stdout, MoveTo(0, 0), Clear(ClearType::FromCursorDown))?;
-            write!(stdout, "{}", canvas.build_string(&PRETTY_CONFIG))?;
+            write!(stdout, "{}", canvas.display(Style::PRETTY))?;
             stdout.flush()?;
 
             next_frame = Instant::now() + interval;

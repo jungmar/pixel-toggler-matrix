@@ -1,2 +1,5 @@
 pub mod matrix;
-pub mod string_matrix;
+mod text;
+
+pub use matrix::{BitmapTilesView, Matrix, Renderer};
+pub use text::{Style, Text};

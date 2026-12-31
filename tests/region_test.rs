@@ -1,8 +1,8 @@
-use pixel_toggler_matrix::string_matrix::prelude::*;
+use pixel_toggler_matrix::{Matrix, Style};
 
 #[test]
 fn region_begin_end() {
-    let mut matrix = StringMatrix::<3, 3, bool>::new();
+    let mut matrix = Matrix::<3, 3, bool>::default();
 
     matrix.render(false, |renderer| {
         renderer.region(1, 1, 2, 2, |renderer| {
@@ -11,14 +11,14 @@ fn region_begin_end() {
     });
 
     assert_eq!(
-        matrix.build_string(&SIMPLE_CONFIG),
+        matrix.display(Style::SIMPLE).to_string(),
         "◯ ◯ ◯ \r\n◯ ● ◯ \r\n◯ ◯ ◯ \r\n"
     );
 }
 
 #[test]
 fn region_is_restored_after_closure() {
-    let mut matrix = StringMatrix::<3, 3, bool>::new();
+    let mut matrix = Matrix::<3, 3, bool>::default();
 
     matrix.render(false, |renderer| {
         renderer.region(1, 1, 2, 2, |_| {});
@@ -26,14 +26,14 @@ fn region_is_restored_after_closure() {
     });
 
     assert_eq!(
-        matrix.build_string(&SIMPLE_CONFIG),
+        matrix.display(Style::SIMPLE).to_string(),
         "● ● ● \r\n◯ ◯ ◯ \r\n◯ ◯ ◯ \r\n"
     );
 }
 
 #[test]
 fn region_is_clipped_to_matrix() {
-    let mut matrix = StringMatrix::<3, 3, bool>::new();
+    let mut matrix = Matrix::<3, 3, bool>::default();
 
     matrix.render(false, |renderer| {
         renderer.region(-1, -1, 10, 10, |renderer| {
@@ -44,14 +44,14 @@ fn region_is_clipped_to_matrix() {
     });
 
     assert_eq!(
-        matrix.build_string(&SIMPLE_CONFIG),
+        matrix.display(Style::SIMPLE).to_string(),
         "● ● ● \r\n● ● ● \r\n● ● ● \r\n"
     );
 }
 
 #[test]
 fn nested_region_is_clipped_to_parent() {
-    let mut matrix = StringMatrix::<3, 3, bool>::new();
+    let mut matrix = Matrix::<3, 3, bool>::default();
 
     matrix.render(false, |renderer| {
         renderer.region(1, 1, 3, 3, |renderer| {
@@ -64,14 +64,14 @@ fn nested_region_is_clipped_to_parent() {
     });
 
     assert_eq!(
-        matrix.build_string(&SIMPLE_CONFIG),
+        matrix.display(Style::SIMPLE).to_string(),
         "◯ ◯ ◯ \r\n◯ ● ◯ \r\n◯ ● ◯ \r\n"
     );
 }
 
 #[test]
 fn parent_region_is_restored_after_nested_region() {
-    let mut matrix = StringMatrix::<3, 3, bool>::new();
+    let mut matrix = Matrix::<3, 3, bool>::default();
 
     matrix.render(false, |renderer| {
         renderer.region(1, 1, 2, 2, |renderer| {
@@ -81,7 +81,7 @@ fn parent_region_is_restored_after_nested_region() {
     });
 
     assert_eq!(
-        matrix.build_string(&SIMPLE_CONFIG),
+        matrix.display(Style::SIMPLE).to_string(),
         "◯ ◯ ◯ \r\n◯ ● ◯ \r\n◯ ◯ ◯ \r\n"
     );
 }

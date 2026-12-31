@@ -1,7 +1,7 @@
-use pixel_toggler_matrix::string_matrix::prelude::*;
+use pixel_toggler_matrix::{Matrix, Style};
 
 fn main() {
-    let mut matrix = StringMatrix::<8, 8, bool>::new();
+    let mut matrix = Matrix::<8, 8, bool>::default();
 
     matrix.render(false, |renderer| {
         renderer.hline(1, 6, 6, true);
@@ -9,5 +9,5 @@ fn main() {
         renderer.line(6, 1, 6, 6, true);
     });
 
-    print!("{}", matrix.build_string(&PRETTY_CONFIG));
+    print!("{}", matrix.display(Style::PRETTY));
 }

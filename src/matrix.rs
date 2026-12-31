@@ -22,6 +22,14 @@ impl<const WIDTH: usize, const HEIGHT: usize, Color: Copy + Default> Default
 impl<const WIDTH: usize, const HEIGHT: usize, Color: Copy + Default + PartialEq>
     Matrix<WIDTH, HEIGHT, Color>
 {
+    pub fn width(&self) -> usize {
+        WIDTH
+    }
+
+    pub fn height(&self) -> usize {
+        HEIGHT
+    }
+
     pub fn pixels(&self) -> &[[Color; WIDTH]; HEIGHT] {
         &self.buffer
     }
