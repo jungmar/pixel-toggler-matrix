@@ -2,16 +2,16 @@ use crate::matrix::{Matrix, Renderer};
 
 use super::StringBuilderConfig;
 
-pub struct StringMatrix<const WIDTH: usize, const HEIGHT: usize, const REGION_DEPTH: usize, COLOR> {
-    matrix: Matrix<WIDTH, HEIGHT, REGION_DEPTH, COLOR>,
+pub struct StringMatrix<const WIDTH: usize, const HEIGHT: usize, const REGION_DEPTH: usize, Color> {
+    matrix: Matrix<WIDTH, HEIGHT, REGION_DEPTH, Color>,
 }
 
 impl<
     const WIDTH: usize,
     const HEIGHT: usize,
     const REGION_DEPTH: usize,
-    COLOR: Copy + Default + PartialEq,
-> StringMatrix<WIDTH, HEIGHT, REGION_DEPTH, COLOR>
+    Color: Copy + Default + PartialEq,
+> StringMatrix<WIDTH, HEIGHT, REGION_DEPTH, Color>
 {
     pub fn new() -> Self {
         Self {
@@ -32,7 +32,7 @@ impl<
 
         for row in self.matrix.pixels() {
             for pixel in row {
-                if *pixel != COLOR::default() {
+                if *pixel != Color::default() {
                     output.push_str(config.on);
                 } else {
                     output.push_str(config.off);
@@ -44,15 +44,15 @@ impl<
         output
     }
 
-    pub fn render<F>(&mut self, clear_color: COLOR, render: F)
+    pub fn render<F>(&mut self, clear_color: Color, render: F)
     where
-        F: FnOnce(&mut Renderer<'_, WIDTH, HEIGHT, REGION_DEPTH, COLOR>),
+        F: FnOnce(&mut Renderer<'_, WIDTH, HEIGHT, REGION_DEPTH, Color>),
     {
         self.matrix.render(clear_color, render);
     }
 
     #[cfg(test)]
-    pub(super) fn pixels(&self) -> &[[COLOR; WIDTH]; HEIGHT] {
+    pub(super) fn pixels(&self) -> &[[Color; WIDTH]; HEIGHT] {
         self.matrix.pixels()
     }
 }
@@ -61,8 +61,8 @@ impl<
     const WIDTH: usize,
     const HEIGHT: usize,
     const REGION_DEPTH: usize,
-    COLOR: Copy + Default + PartialEq,
-> Default for StringMatrix<WIDTH, HEIGHT, REGION_DEPTH, COLOR>
+    Color: Copy + Default + PartialEq,
+> Default for StringMatrix<WIDTH, HEIGHT, REGION_DEPTH, Color>
 {
     fn default() -> Self {
         Self::new()

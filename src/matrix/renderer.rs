@@ -1,14 +1,14 @@
 use super::{BitmapTilesView, Matrix, RenderRegion};
 
-pub struct Renderer<'a, const WIDTH: usize, const HEIGHT: usize, const REGION_DEPTH: usize, COLOR> {
-    matrix: &'a mut Matrix<WIDTH, HEIGHT, REGION_DEPTH, COLOR>,
+pub struct Renderer<'a, const WIDTH: usize, const HEIGHT: usize, const REGION_DEPTH: usize, Color> {
+    matrix: &'a mut Matrix<WIDTH, HEIGHT, REGION_DEPTH, Color>,
     region: RenderRegion<REGION_DEPTH>,
 }
 
-impl<'a, const WIDTH: usize, const HEIGHT: usize, const REGION_DEPTH: usize, COLOR: Copy>
-    Renderer<'a, WIDTH, HEIGHT, REGION_DEPTH, COLOR>
+impl<'a, const WIDTH: usize, const HEIGHT: usize, const REGION_DEPTH: usize, Color: Copy>
+    Renderer<'a, WIDTH, HEIGHT, REGION_DEPTH, Color>
 {
-    pub fn new(matrix: &'a mut Matrix<WIDTH, HEIGHT, REGION_DEPTH, COLOR>) -> Self {
+    pub fn new(matrix: &'a mut Matrix<WIDTH, HEIGHT, REGION_DEPTH, Color>) -> Self {
         Self {
             matrix,
             region: RenderRegion::new(WIDTH as isize, HEIGHT as isize),
@@ -19,7 +19,7 @@ impl<'a, const WIDTH: usize, const HEIGHT: usize, const REGION_DEPTH: usize, COL
     /// `f` is not called if the region stack is full.
     pub fn region<F>(&mut self, left: isize, top: isize, right: isize, bottom: isize, f: F)
     where
-        F: FnOnce(&mut Renderer<'_, WIDTH, HEIGHT, REGION_DEPTH, COLOR>),
+        F: FnOnce(&mut Renderer<'_, WIDTH, HEIGHT, REGION_DEPTH, Color>),
     {
         if self.region.begin(left, top, right, bottom) {
             f(self);
@@ -28,7 +28,7 @@ impl<'a, const WIDTH: usize, const HEIGHT: usize, const REGION_DEPTH: usize, COL
     }
 
     /// Draws a horizontal line from (x1, y) to (x2, y) with the given color.
-    pub fn hline(&mut self, x1: isize, x2: isize, y: isize, color: COLOR) {
+    pub fn hline(&mut self, x1: isize, x2: isize, y: isize, color: Color) {
         if self.region.is_visible_y(y)
             && let Some(span) = self.region.clip_x(x1, x2.saturating_add(1))
         {
@@ -37,7 +37,7 @@ impl<'a, const WIDTH: usize, const HEIGHT: usize, const REGION_DEPTH: usize, COL
     }
 
     /// Draws a horizontal line from (x, y) with the given source colors.
-    pub fn hline_blt(&mut self, x: isize, y: isize, src: &[COLOR]) {
+    pub fn hline_blt(&mut self, x: isize, y: isize, src: &[Color]) {
         let end = x.saturating_add(src.len() as isize);
         if self.region.is_visible_y(y)
             && let Some(span) = self.region.clip_x(x, end)
@@ -49,9 +49,9 @@ impl<'a, const WIDTH: usize, const HEIGHT: usize, const REGION_DEPTH: usize, COL
     }
 
     /// Draws a line from (x1, y1) to (x2, y2) with the given color.
-    pub fn line(&mut self, mut x1: isize, mut y1: isize, mut x2: isize, mut y2: isize, color: COLOR)
+    pub fn line(&mut self, mut x1: isize, mut y1: isize, mut x2: isize, mut y2: isize, color: Color)
     where
-        COLOR: Copy,
+        Color: Copy,
     {
         if x1 > x2 {
             std::mem::swap(&mut x1, &mut x2);
@@ -105,7 +105,7 @@ impl<'a, const WIDTH: usize, const HEIGHT: usize, const REGION_DEPTH: usize, COL
         }
     }
 
-    pub fn bitblt(&mut self, x: isize, y: isize, tile: usize, src: BitmapTilesView<'_, COLOR>) {
+    pub fn bitblt(&mut self, x: isize, y: isize, tile: usize, src: BitmapTilesView<'_, Color>) {
         for row in 0..src.height() {
             self.hline_blt(x, y + row as isize, src.row(tile, row));
         }
