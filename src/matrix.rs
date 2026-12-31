@@ -19,9 +19,7 @@ impl<const WIDTH: usize, const HEIGHT: usize, Color: Copy + Default> Default
     }
 }
 
-impl<const WIDTH: usize, const HEIGHT: usize, Color: Copy + Default + PartialEq>
-    Matrix<WIDTH, HEIGHT, Color>
-{
+impl<const WIDTH: usize, const HEIGHT: usize, Color> Matrix<WIDTH, HEIGHT, Color> {
     pub fn width(&self) -> usize {
         WIDTH
     }
@@ -33,7 +31,9 @@ impl<const WIDTH: usize, const HEIGHT: usize, Color: Copy + Default + PartialEq>
     pub fn pixels(&self) -> &[[Color; WIDTH]; HEIGHT] {
         &self.buffer
     }
+}
 
+impl<const WIDTH: usize, const HEIGHT: usize, Color: Copy> Matrix<WIDTH, HEIGHT, Color> {
     pub fn render<F>(&mut self, clear_color: Color, f: F)
     where
         F: FnOnce(&mut Renderer<'_, WIDTH, HEIGHT, Color>),

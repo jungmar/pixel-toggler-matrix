@@ -7,7 +7,7 @@ pub struct Renderer<'a, const WIDTH: usize, const HEIGHT: usize, Color> {
 }
 
 impl<'a, const WIDTH: usize, const HEIGHT: usize, Color: Copy> Renderer<'a, WIDTH, HEIGHT, Color> {
-    pub fn new(matrix: &'a mut Matrix<WIDTH, HEIGHT, Color>) -> Self {
+    pub(super) fn new(matrix: &'a mut Matrix<WIDTH, HEIGHT, Color>) -> Self {
         Self {
             matrix,
             clip: Rect::new((0, 0), WIDTH, HEIGHT).into(),

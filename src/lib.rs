@@ -1,7 +1,7 @@
 #![no_std]
 
 mod geometry;
-pub mod matrix;
+mod matrix;
 mod text;
 
 pub use geometry::{Point, Rect};
