@@ -126,6 +126,26 @@ fn from_rows_rejects_zero_tiles() {
 }
 
 #[test]
+fn creates_filled_matrix_in_const_context() {
+    const MATRIX: Matrix<2, 2, u8> = Matrix::new(7);
+
+    assert_eq!(MATRIX.pixels(), &[[7, 7], [7, 7]]);
+}
+
+#[test]
+fn bitblt_transparent_keeps_background() {
+    let mut matrix = Matrix::<3, 2, u8>::default();
+    let sprite = [[2, 0, 3], [0, 4, 0]];
+    let bitmap = BitmapTilesView::from_rows(1, &sprite);
+
+    matrix.render(1, |renderer| {
+        renderer.bitblt_transparent((-1, 0), 0, bitmap, 0);
+    });
+
+    assert_eq!(matrix.pixels(), &[[1, 3, 1], [4, 1, 1]]);
+}
+
+#[test]
 fn renders_bitmap_tiles() {
     let mut matrix = Matrix::<3, 3, bool>::default();
 

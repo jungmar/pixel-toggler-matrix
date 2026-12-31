@@ -37,7 +37,7 @@ More examples are in `examples/`, run them with `cargo run --example <name>`.
 | Type | Purpose |
 |---|---|
 | `Matrix` | Pixel buffer; `render` clears it and draws a new frame |
-| `Renderer` | Drawing methods: `hline`, `line`, `hline_blt`, `bitblt`, `region` |
+| `Renderer` | Drawing methods: `hline`, `line`, `hline_blt`, `bitblt`, `bitblt_transparent`, `region` |
 | `Point`, `Rect` | Positions and areas; a tuple `(x, y)` works as a `Point` |
 | `BitmapTilesView` | Borrowed bitmap consisting of equally sized tiles |
 | `Style`, `Text` | Text output via `matrix.display(style)` |

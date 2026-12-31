@@ -44,15 +44,26 @@ impl<'a, const WIDTH: usize, const HEIGHT: usize, Color: Copy> Renderer<'a, WIDT
 
     /// Copies the source colors into a row, starting at `start` going right.
     pub fn hline_blt(&mut self, start: impl Into<Point>, src: &[Color]) {
-        let Point { x, y } = start.into();
-        let end = x.saturating_add_unsigned(src.len());
-        if self.clip.is_visible_y(y)
-            && let Some(span) = self.clip.clip_x(x, end)
-        {
-            let src_start = (span.start as isize - x) as usize;
-            let src = &src[src_start..src_start + span.len()];
-            self.matrix.row_mut(y as usize)[span].copy_from_slice(src);
+        if let Some((dst, src)) = self.clip_blt(start.into(), src) {
+            dst.copy_from_slice(src);
         }
+    }
+
+    /// Returns the visible pixels of a row starting at `start`,
+    /// together with the source colors belonging to them.
+    fn clip_blt<'s>(
+        &mut self,
+        start: Point,
+        src: &'s [Color],
+    ) -> Option<(&mut [Color], &'s [Color])> {
+        let Point { x, y } = start;
+        if !self.clip.is_visible_y(y) {
+            return None;
+        }
+        let span = self.clip.clip_x(x, x.saturating_add_unsigned(src.len()))?;
+        let src_start = (span.start as isize - x) as usize;
+        let src = &src[src_start..src_start + span.len()];
+        Some((&mut self.matrix.row_mut(y as usize)[span], src))
     }
 
     /// Draws a line between `from` and `to`, including both points.
@@ -109,6 +120,34 @@ impl<'a, const WIDTH: usize, const HEIGHT: usize, Color: Copy> Renderer<'a, WIDT
         let Point { x, y } = pos.into();
         for row in 0..src.height() {
             self.hline_blt((x, y + row as isize), src.row(tile, row));
+        }
+    }
+
+    /// Like [`Renderer::bitblt`], but skips source pixels of the color
+    /// `transparent`, so the background stays visible there.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `tile` is out of bounds.
+    pub fn bitblt_transparent(
+        &mut self,
+        pos: impl Into<Point>,
+        tile: usize,
+        src: BitmapTilesView<'_, Color>,
+        transparent: Color,
+    ) where
+        Color: PartialEq,
+    {
+        let Point { x, y } = pos.into();
+        for row in 0..src.height() {
+            let start = Point::new(x, y + row as isize);
+            if let Some((dst, src)) = self.clip_blt(start, src.row(tile, row)) {
+                for (dst, &src) in dst.iter_mut().zip(src) {
+                    if src != transparent {
+                        *dst = src;
+                    }
+                }
+            }
         }
     }
 }

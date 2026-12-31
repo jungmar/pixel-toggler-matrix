@@ -2,7 +2,9 @@ use crate::Renderer;
 
 /// A pixel buffer of `WIDTH` x `HEIGHT` pixels.
 ///
-/// [`Matrix::default`] fills it with `Color::default()`.
+/// Create it with [`Matrix::new`], or with [`Matrix::default`] to fill it
+/// with `Color::default()`.
+#[derive(Clone, Debug)]
 pub struct Matrix<const WIDTH: usize, const HEIGHT: usize, Color> {
     buffer: [[Color; WIDTH]; HEIGHT],
 }
@@ -11,9 +13,7 @@ impl<const WIDTH: usize, const HEIGHT: usize, Color: Copy + Default> Default
     for Matrix<WIDTH, HEIGHT, Color>
 {
     fn default() -> Self {
-        Self {
-            buffer: [[Color::default(); WIDTH]; HEIGHT],
-        }
+        Self::new(Color::default())
     }
 }
 
@@ -39,6 +39,13 @@ impl<const WIDTH: usize, const HEIGHT: usize, Color> Matrix<WIDTH, HEIGHT, Color
 }
 
 impl<const WIDTH: usize, const HEIGHT: usize, Color: Copy> Matrix<WIDTH, HEIGHT, Color> {
+    /// Creates a matrix filled with `fill`, also usable in a `static`.
+    pub const fn new(fill: Color) -> Self {
+        Self {
+            buffer: [[fill; WIDTH]; HEIGHT],
+        }
+    }
+
     /// Fills the matrix with `clear_color` and then draws with `f`.
     pub fn render<F>(&mut self, clear_color: Color, f: F)
     where
