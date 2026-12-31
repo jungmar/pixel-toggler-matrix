@@ -3,7 +3,7 @@ name = "pixel-toggler-matrix"
 version = "0.1.0"
 edition = "2024"
 description = "Small library for painting to a matrix, e.g. LED"
-license = "GPL-3.0-only"
+license = "Apache-2.0"
 readme = "Readme.md"
 
 [dependencies]

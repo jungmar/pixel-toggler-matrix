@@ -47,5 +47,5 @@ Run `cargo doc --open` for the full documentation.
 
 ## License
 
-GPL-3.0, see the file `LICENSE`.
+Apache-2.0, see the file `LICENSE`.
 
