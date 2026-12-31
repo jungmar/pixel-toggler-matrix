@@ -53,55 +53,40 @@ impl<'a, const WIDTH: usize, const HEIGHT: usize, const REGION_DEPTH: usize, Col
     where
         Color: Copy,
     {
+        // Bresenham steps along the longer axis, so transpose steep lines.
+        let steep = y2.abs_diff(y1) > x2.abs_diff(x1);
+        if steep {
+            std::mem::swap(&mut x1, &mut y1);
+            std::mem::swap(&mut x2, &mut y2);
+        }
         if x1 > x2 {
             std::mem::swap(&mut x1, &mut x2);
             std::mem::swap(&mut y1, &mut y2);
         }
 
-        let dx = x2 - x1;
-        let dy = y2 - y1;
-
-        if dx == 0 {
-            if y1 > y2 {
-                std::mem::swap(&mut y1, &mut y2);
-            }
-            for y in y1..=y2 {
-                self.hline(x1, x1, y, color);
-            }
-        } else if dy == 0 {
+        // Horizontal lines can be filled in one go.
+        if y1 == y2 && !steep {
             self.hline(x1, x2, y1, color);
-        } else if dy >= 0 {
-            self.hline(x1, x1, y1, color);
-            let mut y = y1;
-            let mut d = 2 * dy - dx;
-            let d0 = 2 * dy;
-            let dn0 = 2 * (dy - dx);
+            return;
+        }
 
-            for x in x1 + 1..=x2 {
-                if d <= 0 {
-                    d += d0;
-                } else {
-                    d += dn0;
-                    y += 1;
-                }
+        let dx = x2 - x1;
+        let dy = (y2 - y1).abs();
+        let y_step = (y2 - y1).signum();
+        let mut y = y1;
+        let mut d = 2 * dy - dx;
+
+        for x in x1..=x2 {
+            if steep {
+                self.hline(y, y, x, color);
+            } else {
                 self.hline(x, x, y, color);
             }
-        } else {
-            self.hline(x1, x1, y1, color);
-            let mut y = y1;
-            let mut d = 2 * dy + dx;
-            let d0 = 2 * dy;
-            let dn0 = 2 * (dy + dx);
-
-            for x in x1 + 1..=x2 {
-                if d >= 0 {
-                    d += d0;
-                } else {
-                    d += dn0;
-                    y -= 1;
-                }
-                self.hline(x, x, y, color);
+            if d > 0 {
+                y += y_step;
+                d -= 2 * dx;
             }
+            d += 2 * dy;
         }
     }
 
