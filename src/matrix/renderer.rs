@@ -15,9 +15,16 @@ impl<'a, const WIDTH: usize, const HEIGHT: usize, const REGION_DEPTH: usize, COL
         }
     }
 
-    /// Returns the current render region.
-    pub fn region(&self) -> &RenderRegion<REGION_DEPTH> {
-        &self.region
+    /// Draws with `f`, clipped to the given region within the current one.
+    /// `f` is not called if the region stack is full.
+    pub fn region<F>(&mut self, left: isize, top: isize, right: isize, bottom: isize, f: F)
+    where
+        F: FnOnce(&mut Renderer<'_, WIDTH, HEIGHT, REGION_DEPTH, COLOR>),
+    {
+        if self.region.begin(left, top, right, bottom) {
+            f(self);
+            self.region.end();
+        }
     }
 
     /// Draws a horizontal line from (x1, y) to (x2, y) with the given color.

@@ -35,9 +35,24 @@ impl<const DEPTH: usize> RenderRegion<DEPTH> {
         ctx
     }
 
+    // fn width(&self) -> isize {
+    //     let attr = self.stack[self.stack_pos];
+    //     attr.right - attr.left
+    // }
+
+    // fn height(&self) -> isize {
+    //     let attr = self.stack[self.stack_pos];
+    //     attr.bottom - attr.top
+    // }
+
     pub fn is_visible_y(&self, y: isize) -> bool {
         y >= self.stack[self.stack_pos].top && y < self.stack[self.stack_pos].bottom
     }
+
+    // fn is_clipped(&self, x: isize, y: isize) -> bool {
+    //     let attr = self.stack[self.stack_pos];
+    //     x < attr.left || y < attr.top || x >= attr.right || y >= attr.bottom
+    // }
 
     /// Returns the visible part of the half-open span `start..end`,
     /// or `None` if the span is empty or lies completely outside the region.
@@ -46,38 +61,25 @@ impl<const DEPTH: usize> RenderRegion<DEPTH> {
         let end = end.min(self.stack[self.stack_pos].right);
         (start < end).then_some(start as usize..end as usize)
     }
-}
 
-#[expect(dead_code, reason = "nested regions are not exposed yet")]
-impl<const DEPTH: usize> RenderRegion<DEPTH> {
-    fn width(&self) -> isize {
-        let attr = self.stack[self.stack_pos];
-        attr.right - attr.left
-    }
-
-    fn height(&self) -> isize {
-        let attr = self.stack[self.stack_pos];
-        attr.bottom - attr.top
-    }
-
-    fn is_clipped(&self, x: isize, y: isize) -> bool {
-        let attr = self.stack[self.stack_pos];
-        x < attr.left || y < attr.top || x >= attr.right || y >= attr.bottom
-    }
-
-    fn begin_region(&mut self, left: isize, top: isize, right: isize, bottom: isize) {
+    pub(super) fn begin(&mut self, left: isize, top: isize, right: isize, bottom: isize) -> bool {
         if self.stack_pos + 1 < DEPTH {
+            let parent = self.stack[self.stack_pos];
             self.stack_pos += 1;
             self.stack[self.stack_pos] = Region {
-                left,
-                top,
-                right,
-                bottom,
+                left: left.max(parent.left),
+                top: top.max(parent.top),
+                right: right.min(parent.right),
+                bottom: bottom.min(parent.bottom),
             };
+
+            return true;
         }
+
+        false
     }
 
-    fn end_region(&mut self) {
+    pub(super) fn end(&mut self) {
         if self.stack_pos > 0 {
             self.stack_pos -= 1;
         }
