@@ -2,16 +2,12 @@ use crate::matrix::{Matrix, Renderer};
 
 use super::StringBuilderConfig;
 
-pub struct StringMatrix<const WIDTH: usize, const HEIGHT: usize, const REGION_DEPTH: usize, Color> {
-    matrix: Matrix<WIDTH, HEIGHT, REGION_DEPTH, Color>,
+pub struct StringMatrix<const WIDTH: usize, const HEIGHT: usize, Color> {
+    matrix: Matrix<WIDTH, HEIGHT, Color>,
 }
 
-impl<
-    const WIDTH: usize,
-    const HEIGHT: usize,
-    const REGION_DEPTH: usize,
-    Color: Copy + Default + PartialEq,
-> StringMatrix<WIDTH, HEIGHT, REGION_DEPTH, Color>
+impl<const WIDTH: usize, const HEIGHT: usize, Color: Copy + Default + PartialEq>
+    StringMatrix<WIDTH, HEIGHT, Color>
 {
     pub fn new() -> Self {
         Self {
@@ -46,7 +42,7 @@ impl<
 
     pub fn render<F>(&mut self, clear_color: Color, render: F)
     where
-        F: FnOnce(&mut Renderer<'_, WIDTH, HEIGHT, REGION_DEPTH, Color>),
+        F: FnOnce(&mut Renderer<'_, WIDTH, HEIGHT, Color>),
     {
         self.matrix.render(clear_color, render);
     }
@@ -57,12 +53,8 @@ impl<
     }
 }
 
-impl<
-    const WIDTH: usize,
-    const HEIGHT: usize,
-    const REGION_DEPTH: usize,
-    Color: Copy + Default + PartialEq,
-> Default for StringMatrix<WIDTH, HEIGHT, REGION_DEPTH, Color>
+impl<const WIDTH: usize, const HEIGHT: usize, Color: Copy + Default + PartialEq> Default
+    for StringMatrix<WIDTH, HEIGHT, Color>
 {
     fn default() -> Self {
         Self::new()

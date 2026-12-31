@@ -4,7 +4,7 @@ const X: bool = true;
 const O: bool = false;
 
 fn main() {
-    let mut matrix = StringMatrix::<8, 8, 4, bool>::new();
+    let mut matrix = StringMatrix::<8, 8, bool>::new();
 
     // Define a smiley pattern with 6x6 pixels
     let smily = [

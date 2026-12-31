@@ -1,36 +1,34 @@
-use super::{BitmapTilesView, Matrix, RenderRegion};
+use super::{BitmapTilesView, Matrix, region::Region};
 
-pub struct Renderer<'a, const WIDTH: usize, const HEIGHT: usize, const REGION_DEPTH: usize, Color> {
-    matrix: &'a mut Matrix<WIDTH, HEIGHT, REGION_DEPTH, Color>,
-    region: RenderRegion<REGION_DEPTH>,
+pub struct Renderer<'a, const WIDTH: usize, const HEIGHT: usize, Color> {
+    matrix: &'a mut Matrix<WIDTH, HEIGHT, Color>,
+    clip: Region,
 }
 
-impl<'a, const WIDTH: usize, const HEIGHT: usize, const REGION_DEPTH: usize, Color: Copy>
-    Renderer<'a, WIDTH, HEIGHT, REGION_DEPTH, Color>
-{
-    pub fn new(matrix: &'a mut Matrix<WIDTH, HEIGHT, REGION_DEPTH, Color>) -> Self {
+impl<'a, const WIDTH: usize, const HEIGHT: usize, Color: Copy> Renderer<'a, WIDTH, HEIGHT, Color> {
+    pub fn new(matrix: &'a mut Matrix<WIDTH, HEIGHT, Color>) -> Self {
         Self {
             matrix,
-            region: RenderRegion::new(WIDTH as isize, HEIGHT as isize),
+            clip: Region::new(0, 0, WIDTH as isize, HEIGHT as isize),
         }
     }
 
     /// Draws with `f`, clipped to the given region within the current one.
-    /// `f` is not called if the region stack is full.
     pub fn region<F>(&mut self, left: isize, top: isize, right: isize, bottom: isize, f: F)
     where
-        F: FnOnce(&mut Renderer<'_, WIDTH, HEIGHT, REGION_DEPTH, Color>),
+        F: FnOnce(&mut Renderer<'_, WIDTH, HEIGHT, Color>),
     {
-        if self.region.begin(left, top, right, bottom) {
-            f(self);
-            self.region.end();
-        }
+        let clip = self.clip.intersect(Region::new(left, top, right, bottom));
+        f(&mut Renderer {
+            matrix: &mut *self.matrix,
+            clip,
+        });
     }
 
     /// Draws a horizontal line from (x1, y) to (x2, y) with the given color.
     pub fn hline(&mut self, x1: isize, x2: isize, y: isize, color: Color) {
-        if self.region.is_visible_y(y)
-            && let Some(span) = self.region.clip_x(x1, x2.saturating_add(1))
+        if self.clip.is_visible_y(y)
+            && let Some(span) = self.clip.clip_x(x1, x2.saturating_add(1))
         {
             self.matrix.buffer[y as usize][span].fill(color);
         }
@@ -39,8 +37,8 @@ impl<'a, const WIDTH: usize, const HEIGHT: usize, const REGION_DEPTH: usize, Col
     /// Draws a horizontal line from (x, y) with the given source colors.
     pub fn hline_blt(&mut self, x: isize, y: isize, src: &[Color]) {
         let end = x.saturating_add(src.len() as isize);
-        if self.region.is_visible_y(y)
-            && let Some(span) = self.region.clip_x(x, end)
+        if self.clip.is_visible_y(y)
+            && let Some(span) = self.clip.clip_x(x, end)
         {
             let src_start = (span.start as isize - x) as usize;
             let src = &src[src_start..src_start + span.len()];

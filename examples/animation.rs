@@ -36,7 +36,7 @@ fn run() -> io::Result<()> {
         }
 
         if Instant::now() >= next_frame {
-            let mut canvas = StringMatrix::<24, 8, 4, bool>::new();
+            let mut canvas = StringMatrix::<24, 8, bool>::new();
 
             canvas.render(false, |renderer| {
                 renderer.hline(x, x, 2, true);

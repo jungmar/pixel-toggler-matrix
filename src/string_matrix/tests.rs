@@ -5,7 +5,7 @@ type LineCase<'a> = (isize, isize, isize, isize, &'a [(usize, usize)]);
 
 #[test]
 fn init_matrix() {
-    let matrix = StringMatrix::<8, 8, 4, bool>::new();
+    let matrix = StringMatrix::<8, 8, bool>::new();
 
     assert_eq!(matrix.width(), 8);
     assert_eq!(matrix.height(), 8);
@@ -37,7 +37,7 @@ fn draws_lines_in_both_directions() {
     ];
 
     for &(x1, y1, x2, y2, expected) in cases {
-        let mut matrix = StringMatrix::<5, 5, 4, bool>::new();
+        let mut matrix = StringMatrix::<5, 5, bool>::new();
         matrix.render(false, |renderer| {
             renderer.line(x1, y1, x2, y2, true);
         });
@@ -52,7 +52,7 @@ fn draws_lines_in_both_directions() {
 
 #[test]
 fn draws_hline_blt() {
-    let mut matrix = StringMatrix::<4, 4, 2, bool>::new();
+    let mut matrix = StringMatrix::<4, 4, bool>::new();
     let src = [true, false, true, false];
 
     matrix.render(false, |renderer| {
@@ -72,7 +72,7 @@ fn draws_hline_blt() {
 
 #[test]
 fn render_clips_drawing_to_nested_region() {
-    let mut matrix = StringMatrix::<4, 2, 4, bool>::new();
+    let mut matrix = StringMatrix::<4, 2, bool>::new();
 
     matrix.render(false, |renderer| {
         renderer.hline(0, 3, 0, true);

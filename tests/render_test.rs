@@ -5,7 +5,7 @@ const O: bool = false;
 
 #[test]
 fn renders_hline() {
-    let mut matrix = StringMatrix::<3, 2, 4, bool>::new();
+    let mut matrix = StringMatrix::<3, 2, bool>::new();
 
     matrix.render(false, |renderer| {
         renderer.hline(0, 2, 1, true);
@@ -16,7 +16,7 @@ fn renders_hline() {
 
 #[test]
 fn clips_drawing_at_matrix_edges() {
-    let mut matrix = StringMatrix::<3, 2, 1, bool>::new();
+    let mut matrix = StringMatrix::<3, 2, bool>::new();
 
     matrix.render(false, |renderer| {
         renderer.hline(5, 9, 0, true);
@@ -35,7 +35,7 @@ fn clips_drawing_at_matrix_edges() {
 
 #[test]
 fn renders_bitmap_tiles() {
-    let mut matrix = StringMatrix::<3, 3, 2, bool>::new();
+    let mut matrix = StringMatrix::<3, 3, bool>::new();
 
     // Define a smiley pattern with 6x6 pixels
     let smily = [[O, X, X, X, X, O], [X, O, X, X, O, X]];

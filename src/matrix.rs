@@ -3,15 +3,14 @@ mod region;
 mod renderer;
 
 pub use bitmap_view::BitmapTilesView;
-pub use region::{Region, RenderRegion};
 pub use renderer::Renderer;
 
-pub struct Matrix<const WIDTH: usize, const HEIGHT: usize, const REGION_DEPTH: usize, Color> {
+pub struct Matrix<const WIDTH: usize, const HEIGHT: usize, Color> {
     buffer: [[Color; WIDTH]; HEIGHT],
 }
 
-impl<const WIDTH: usize, const HEIGHT: usize, const REGION_DEPTH: usize, Color: Copy + Default>
-    Default for Matrix<WIDTH, HEIGHT, REGION_DEPTH, Color>
+impl<const WIDTH: usize, const HEIGHT: usize, Color: Copy + Default> Default
+    for Matrix<WIDTH, HEIGHT, Color>
 {
     fn default() -> Self {
         Self {
@@ -20,12 +19,8 @@ impl<const WIDTH: usize, const HEIGHT: usize, const REGION_DEPTH: usize, Color: 
     }
 }
 
-impl<
-    const WIDTH: usize,
-    const HEIGHT: usize,
-    const REGION_DEPTH: usize,
-    Color: Copy + Default + PartialEq,
-> Matrix<WIDTH, HEIGHT, REGION_DEPTH, Color>
+impl<const WIDTH: usize, const HEIGHT: usize, Color: Copy + Default + PartialEq>
+    Matrix<WIDTH, HEIGHT, Color>
 {
     pub fn pixels(&self) -> &[[Color; WIDTH]; HEIGHT] {
         &self.buffer
@@ -33,7 +28,7 @@ impl<
 
     pub fn render<F>(&mut self, clear_color: Color, f: F)
     where
-        F: FnOnce(&mut Renderer<'_, WIDTH, HEIGHT, REGION_DEPTH, Color>),
+        F: FnOnce(&mut Renderer<'_, WIDTH, HEIGHT, Color>),
     {
         for row in &mut self.buffer {
             row.fill(clear_color);
