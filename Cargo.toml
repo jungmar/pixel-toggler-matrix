@@ -2,8 +2,10 @@
 name = "pixel-toggler-matrix"
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.88"
 description = "Small library for painting to a matrix, e.g. LED"
 license = "Apache-2.0"
+repository = "https://github.com/jungmar/pixel-toggler-matrix"
 readme = "Readme.md"
 
 [dependencies]
