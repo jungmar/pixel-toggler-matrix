@@ -54,12 +54,12 @@ impl<'a, const WIDTH: usize, const HEIGHT: usize, Color: Copy> Renderer<'a, WIDT
         // Bresenham steps along the longer axis, so transpose steep lines.
         let steep = y2.abs_diff(y1) > x2.abs_diff(x1);
         if steep {
-            std::mem::swap(&mut x1, &mut y1);
-            std::mem::swap(&mut x2, &mut y2);
+            core::mem::swap(&mut x1, &mut y1);
+            core::mem::swap(&mut x2, &mut y2);
         }
         if x1 > x2 {
-            std::mem::swap(&mut x1, &mut x2);
-            std::mem::swap(&mut y1, &mut y2);
+            core::mem::swap(&mut x1, &mut x2);
+            core::mem::swap(&mut y1, &mut y2);
         }
 
         // Horizontal lines can be filled in one go.

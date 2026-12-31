@@ -1,4 +1,4 @@
-use std::ops::Range;
+use core::ops::Range;
 
 /// A clipping rectangle; `right` and `bottom` are exclusive.
 #[derive(Copy, Clone)]
