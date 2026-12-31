@@ -39,8 +39,8 @@ fn run() -> io::Result<()> {
             let mut canvas = Matrix::<24, 8, bool>::default();
 
             canvas.render(false, |renderer| {
-                renderer.hline(x, x, 2, true);
-                renderer.line(1, 6, 22, 6, true);
+                renderer.hline((x, 2), 1, true);
+                renderer.line((1, 6), (22, 6), true);
                 x = (x + 1) % 24;
             });
 

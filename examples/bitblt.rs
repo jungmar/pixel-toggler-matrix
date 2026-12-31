@@ -18,7 +18,7 @@ fn main() {
     let bitmap = BitmapTilesView::from_rows(1, &smily);
 
     matrix.render(false, |renderer| {
-        renderer.bitblt(1, 1, 0, bitmap);
+        renderer.bitblt((1, 1), 0, bitmap);
     });
 
     print!("{}", matrix.display(Style::PRETTY));

@@ -24,7 +24,7 @@ fn displays_custom_style() {
     let mut matrix = Matrix::<2, 1, u8>::default();
 
     matrix.render(0, |renderer| {
-        renderer.hline(1, 1, 0, 7);
+        renderer.hline((1, 0), 1, 7);
     });
 
     let style = Style { on: "#", off: "." };
@@ -49,7 +49,7 @@ fn draws_lines_in_both_directions() {
     for &(x1, y1, x2, y2, expected) in cases {
         let mut matrix = Matrix::<5, 5, bool>::default();
         matrix.render(false, |renderer| {
-            renderer.line(x1, y1, x2, y2, true);
+            renderer.line((x1, y1), (x2, y2), true);
         });
 
         for y in 0..5 {
@@ -65,7 +65,7 @@ fn draws_hline_blt() {
     let mut matrix = Matrix::<4, 4, bool>::default();
 
     matrix.render(false, |renderer| {
-        renderer.hline_blt(1, 2, &[X, O, X, O]);
+        renderer.hline_blt((1, 2), &[X, O, X, O]);
     });
 
     assert_eq!(
@@ -84,7 +84,7 @@ fn renders_hline() {
     let mut matrix = Matrix::<3, 2, bool>::default();
 
     matrix.render(false, |renderer| {
-        renderer.hline(0, 2, 1, true);
+        renderer.hline((0, 1), 3, true);
     });
 
     assert_eq!(
@@ -98,10 +98,11 @@ fn clips_drawing_at_matrix_edges() {
     let mut matrix = Matrix::<3, 2, bool>::default();
 
     matrix.render(false, |renderer| {
-        renderer.hline(5, 9, 0, true);
-        renderer.hline(-9, -3, 0, true);
-        renderer.hline_blt(3, 0, &[X, X]);
-        renderer.hline_blt(-2, 0, &[X, X]);
+        renderer.hline((5, 0), 5, true);
+        renderer.hline((-9, 0), 7, true);
+        renderer.hline((0, 0), 0, true);
+        renderer.hline_blt((3, 0), &[X, X]);
+        renderer.hline_blt((-2, 0), &[X, X]);
     });
     assert_eq!(
         matrix.display(Style::SIMPLE).to_string(),
@@ -109,8 +110,8 @@ fn clips_drawing_at_matrix_edges() {
     );
 
     matrix.render(false, |renderer| {
-        renderer.hline_blt(-1, 0, &[X, O, X, O, X]);
-        renderer.line(1, 1, 7, 3, true);
+        renderer.hline_blt((-1, 0), &[X, O, X, O, X]);
+        renderer.line((1, 1), (7, 3), true);
     });
     assert_eq!(
         matrix.display(Style::SIMPLE).to_string(),
@@ -127,7 +128,7 @@ fn renders_bitmap_tiles() {
     let bitmap = BitmapTilesView::from_rows(3, &smily);
 
     matrix.render(false, |renderer| {
-        renderer.bitblt(1, 1, 0, bitmap);
+        renderer.bitblt((1, 1), 0, bitmap);
     });
 
     assert_eq!(
@@ -136,7 +137,7 @@ fn renders_bitmap_tiles() {
     );
 
     matrix.render(false, |renderer| {
-        renderer.bitblt(1, 1, 1, bitmap);
+        renderer.bitblt((1, 1), 1, bitmap);
     });
 
     assert_eq!(

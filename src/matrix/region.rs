@@ -1,6 +1,8 @@
 use core::ops::Range;
 
-/// A clipping rectangle; `right` and `bottom` are exclusive.
+use crate::Rect;
+
+/// A clipping rectangle stored as edges; `right` and `bottom` are exclusive.
 #[derive(Copy, Clone)]
 pub(super) struct Region {
     left: isize,
@@ -9,16 +11,18 @@ pub(super) struct Region {
     bottom: isize,
 }
 
-impl Region {
-    pub(super) fn new(left: isize, top: isize, right: isize, bottom: isize) -> Self {
+impl From<Rect> for Region {
+    fn from(rect: Rect) -> Self {
         Self {
-            left,
-            top,
-            right,
-            bottom,
+            left: rect.origin.x,
+            top: rect.origin.y,
+            right: rect.origin.x.saturating_add_unsigned(rect.width),
+            bottom: rect.origin.y.saturating_add_unsigned(rect.height),
         }
     }
+}
 
+impl Region {
     pub(super) fn intersect(self, other: Self) -> Self {
         Self {
             left: self.left.max(other.left),

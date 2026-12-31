@@ -1,4 +1,5 @@
 use super::{BitmapTilesView, Matrix, region::Region};
+use crate::{Point, Rect};
 
 pub struct Renderer<'a, const WIDTH: usize, const HEIGHT: usize, Color> {
     matrix: &'a mut Matrix<WIDTH, HEIGHT, Color>,
@@ -9,34 +10,38 @@ impl<'a, const WIDTH: usize, const HEIGHT: usize, Color: Copy> Renderer<'a, WIDT
     pub fn new(matrix: &'a mut Matrix<WIDTH, HEIGHT, Color>) -> Self {
         Self {
             matrix,
-            clip: Region::new(0, 0, WIDTH as isize, HEIGHT as isize),
+            clip: Rect::new((0, 0), WIDTH, HEIGHT).into(),
         }
     }
 
-    /// Draws with `f`, clipped to the given region within the current one.
-    pub fn region<F>(&mut self, left: isize, top: isize, right: isize, bottom: isize, f: F)
+    /// Draws with `f`, clipped to `area` within the current region.
+    ///
+    /// Coordinates inside `f` stay relative to the matrix, not to `area`.
+    pub fn region<F>(&mut self, area: Rect, f: F)
     where
         F: FnOnce(&mut Renderer<'_, WIDTH, HEIGHT, Color>),
     {
-        let clip = self.clip.intersect(Region::new(left, top, right, bottom));
+        let clip = self.clip.intersect(area.into());
         f(&mut Renderer {
             matrix: &mut *self.matrix,
             clip,
         });
     }
 
-    /// Draws a horizontal line from (x1, y) to (x2, y) with the given color.
-    pub fn hline(&mut self, x1: isize, x2: isize, y: isize, color: Color) {
+    /// Draws a horizontal line of `len` pixels, starting at `start` going right.
+    pub fn hline(&mut self, start: impl Into<Point>, len: usize, color: Color) {
+        let Point { x, y } = start.into();
         if self.clip.is_visible_y(y)
-            && let Some(span) = self.clip.clip_x(x1, x2.saturating_add(1))
+            && let Some(span) = self.clip.clip_x(x, x.saturating_add_unsigned(len))
         {
             self.matrix.buffer[y as usize][span].fill(color);
         }
     }
 
-    /// Draws a horizontal line from (x, y) with the given source colors.
-    pub fn hline_blt(&mut self, x: isize, y: isize, src: &[Color]) {
-        let end = x.saturating_add(src.len() as isize);
+    /// Copies the source colors into a row, starting at `start` going right.
+    pub fn hline_blt(&mut self, start: impl Into<Point>, src: &[Color]) {
+        let Point { x, y } = start.into();
+        let end = x.saturating_add_unsigned(src.len());
         if self.clip.is_visible_y(y)
             && let Some(span) = self.clip.clip_x(x, end)
         {
@@ -46,11 +51,17 @@ impl<'a, const WIDTH: usize, const HEIGHT: usize, Color: Copy> Renderer<'a, WIDT
         }
     }
 
-    /// Draws a line from (x1, y1) to (x2, y2) with the given color.
-    pub fn line(&mut self, mut x1: isize, mut y1: isize, mut x2: isize, mut y2: isize, color: Color)
-    where
-        Color: Copy,
-    {
+    /// Draws a line between `from` and `to`, including both points.
+    pub fn line(&mut self, from: impl Into<Point>, to: impl Into<Point>, color: Color) {
+        let Point {
+            x: mut x1,
+            y: mut y1,
+        } = from.into();
+        let Point {
+            x: mut x2,
+            y: mut y2,
+        } = to.into();
+
         // Bresenham steps along the longer axis, so transpose steep lines.
         let steep = y2.abs_diff(y1) > x2.abs_diff(x1);
         if steep {
@@ -64,7 +75,7 @@ impl<'a, const WIDTH: usize, const HEIGHT: usize, Color: Copy> Renderer<'a, WIDT
 
         // Horizontal lines can be filled in one go.
         if y1 == y2 && !steep {
-            self.hline(x1, x2, y1, color);
+            self.hline((x1, y1), x2.abs_diff(x1).saturating_add(1), color);
             return;
         }
 
@@ -75,11 +86,8 @@ impl<'a, const WIDTH: usize, const HEIGHT: usize, Color: Copy> Renderer<'a, WIDT
         let mut d = 2 * dy - dx;
 
         for x in x1..=x2 {
-            if steep {
-                self.hline(y, y, x, color);
-            } else {
-                self.hline(x, x, y, color);
-            }
+            let pixel = if steep { (y, x) } else { (x, y) };
+            self.hline(pixel, 1, color);
             if d > 0 {
                 y += y_step;
                 d -= 2 * dx;
@@ -88,9 +96,11 @@ impl<'a, const WIDTH: usize, const HEIGHT: usize, Color: Copy> Renderer<'a, WIDT
         }
     }
 
-    pub fn bitblt(&mut self, x: isize, y: isize, tile: usize, src: BitmapTilesView<'_, Color>) {
+    /// Copies a bitmap tile with its top left corner at `pos`.
+    pub fn bitblt(&mut self, pos: impl Into<Point>, tile: usize, src: BitmapTilesView<'_, Color>) {
+        let Point { x, y } = pos.into();
         for row in 0..src.height() {
-            self.hline_blt(x, y + row as isize, src.row(tile, row));
+            self.hline_blt((x, y + row as isize), src.row(tile, row));
         }
     }
 }
