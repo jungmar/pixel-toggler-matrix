@@ -57,7 +57,7 @@ impl<'a, Color> BitmapTilesView<'a, Color> {
         self.height
     }
 
-    pub(super) fn row(&self, tile: usize, y: usize) -> &'a [Color] {
+    pub(crate) fn row(&self, tile: usize, y: usize) -> &'a [Color] {
         assert!(tile < self.tiles, "tile index out of bounds");
         assert!(y < self.height, "row index out of bounds");
         let start = y * self.width * self.tiles + tile * self.width;

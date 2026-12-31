@@ -1,5 +1,6 @@
-use super::{BitmapTilesView, Matrix, region::Region};
-use crate::{Point, Rect};
+use core::ops::Range;
+
+use crate::{BitmapTilesView, Matrix, Point, Rect};
 
 /// Draws into a [`Matrix`], clipped to the current region.
 ///
@@ -10,7 +11,7 @@ pub struct Renderer<'a, const WIDTH: usize, const HEIGHT: usize, Color> {
 }
 
 impl<'a, const WIDTH: usize, const HEIGHT: usize, Color: Copy> Renderer<'a, WIDTH, HEIGHT, Color> {
-    pub(super) fn new(matrix: &'a mut Matrix<WIDTH, HEIGHT, Color>) -> Self {
+    pub(crate) fn new(matrix: &'a mut Matrix<WIDTH, HEIGHT, Color>) -> Self {
         Self {
             matrix,
             clip: Rect::new((0, 0), WIDTH, HEIGHT).into(),
@@ -37,7 +38,7 @@ impl<'a, const WIDTH: usize, const HEIGHT: usize, Color: Copy> Renderer<'a, WIDT
         if self.clip.is_visible_y(y)
             && let Some(span) = self.clip.clip_x(x, x.saturating_add_unsigned(len))
         {
-            self.matrix.buffer[y as usize][span].fill(color);
+            self.matrix.row_mut(y as usize)[span].fill(color);
         }
     }
 
@@ -50,7 +51,7 @@ impl<'a, const WIDTH: usize, const HEIGHT: usize, Color: Copy> Renderer<'a, WIDT
         {
             let src_start = (span.start as isize - x) as usize;
             let src = &src[src_start..src_start + span.len()];
-            self.matrix.buffer[y as usize][span].copy_from_slice(src);
+            self.matrix.row_mut(y as usize)[span].copy_from_slice(src);
         }
     }
 
@@ -109,5 +110,48 @@ impl<'a, const WIDTH: usize, const HEIGHT: usize, Color: Copy> Renderer<'a, WIDT
         for row in 0..src.height() {
             self.hline_blt((x, y + row as isize), src.row(tile, row));
         }
+    }
+}
+
+/// A clipping rectangle stored as edges; `right` and `bottom` are exclusive.
+#[derive(Copy, Clone)]
+struct Region {
+    left: isize,
+    top: isize,
+    right: isize,
+    bottom: isize,
+}
+
+impl From<Rect> for Region {
+    fn from(rect: Rect) -> Self {
+        Self {
+            left: rect.origin.x,
+            top: rect.origin.y,
+            right: rect.origin.x.saturating_add_unsigned(rect.width),
+            bottom: rect.origin.y.saturating_add_unsigned(rect.height),
+        }
+    }
+}
+
+impl Region {
+    fn intersect(self, other: Self) -> Self {
+        Self {
+            left: self.left.max(other.left),
+            top: self.top.max(other.top),
+            right: self.right.min(other.right),
+            bottom: self.bottom.min(other.bottom),
+        }
+    }
+
+    fn is_visible_y(&self, y: isize) -> bool {
+        y >= self.top && y < self.bottom
+    }
+
+    /// Returns the visible part of the half-open span `start..end`,
+    /// or `None` if the span is empty or lies completely outside the region.
+    fn clip_x(&self, start: isize, end: isize) -> Option<Range<usize>> {
+        let start = start.max(self.left);
+        let end = end.min(self.right);
+        (start < end).then_some(start as usize..end as usize)
     }
 }

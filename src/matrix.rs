@@ -1,9 +1,4 @@
-mod bitmap_view;
-mod region;
-mod renderer;
-
-pub use bitmap_view::BitmapTilesView;
-pub use renderer::Renderer;
+use crate::Renderer;
 
 /// A pixel buffer of `WIDTH` x `HEIGHT` pixels.
 ///
@@ -36,6 +31,10 @@ impl<const WIDTH: usize, const HEIGHT: usize, Color> Matrix<WIDTH, HEIGHT, Color
     /// The pixels as rows from top to bottom, e.g. to send them to a display.
     pub fn pixels(&self) -> &[[Color; WIDTH]; HEIGHT] {
         &self.buffer
+    }
+
+    pub(crate) fn row_mut(&mut self, y: usize) -> &mut [Color; WIDTH] {
+        &mut self.buffer[y]
     }
 }
 
